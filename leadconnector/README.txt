@@ -5,7 +5,7 @@ Tags: chat-widget, crm, funnels, forms, marketing-automation
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 4.0.3
+Stable tag: 4.0.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -320,6 +320,12 @@ When connected features are used, relevant account, location, site, funnel, widg
 5. View and manage published LeadConnector pages.
 
 == Changelog ==
+
+= 4.0.4 =
+**Added**
+
+* Universal AI Pages editing in the platform preview: any Elementor text or image widget can be selected and customized.
+* AI page edit contract versioning via post meta `_leadconnector_ai_page_version`. Newer pages use the universal widget path; older pages without the meta (or below version 2) keep the legacy CSS-class hover and edit targets.
 
 = 4.0.3 =
 **Added**

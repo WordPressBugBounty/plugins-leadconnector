@@ -510,6 +510,27 @@ class LeadConnector_Public {
 				$this->version,
 				true // load in footer — DOM must be ready for element queries.
 			);
+
+			$ai_page_version = 1;
+			$post_id         = get_queried_object_id();
+			if ( $post_id ) {
+				$raw_version = get_post_meta(
+					$post_id,
+					\lead_connector_constants\LEADCONNECTOR_AI_PAGE_VERSION_META_KEY,
+					true
+				);
+				if ( is_numeric( $raw_version ) ) {
+					$ai_page_version = (int) $raw_version;
+				}
+			}
+
+			wp_localize_script(
+				'leadconnector-elementor-highlight',
+				'LeadConnectorAIPage',
+				array(
+					'version' => $ai_page_version,
+				)
+			);
 		}
 
 		if ( 1 === (int) $enabled_text_widget && isset( $options[ lead_connector_constants\LEADCONNECTOR_OPTIONS_LOCATION_ID ] ) ) {

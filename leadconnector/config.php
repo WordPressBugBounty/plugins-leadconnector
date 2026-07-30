@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'LEAD_CONNECTOR_VERSION' ) ) {
-	define( 'LEAD_CONNECTOR_VERSION', '4.0.3' );
+	define( 'LEAD_CONNECTOR_VERSION', '4.0.4' );
 }
 if ( ! defined( 'LEAD_CONNECTOR_PLUGIN_NAME' ) ) {
 	define( 'LEAD_CONNECTOR_PLUGIN_NAME', 'LeadConnector' );
