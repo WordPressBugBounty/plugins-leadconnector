@@ -5,7 +5,7 @@ Tags: chat-widget, crm, funnels, forms, marketing-automation
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 4.0.4
+Stable tag: 4.0.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -320,6 +320,13 @@ When connected features are used, relevant account, location, site, funnel, widg
 5. View and manage published LeadConnector pages.
 
 == Changelog ==
+
+= 4.0.5 =
+**Fixed**
+
+* Funnel forms using Cloudflare Turnstile captcha (replacing Google reCAPTCHA) now load and validate correctly. Added `challenges.cloudflare.com` to the native-mode Content-Security-Policy `script-src` and `frame-src` directives so the Turnstile script can execute and its challenge iframe can render.
+* Reputation Hub review widget iframe no longer blocked by CSP on native-mode funnel pages — added `*.reputationhub.site` and `reputationhub.site` to the `frame-src` directive.
+* Google Ads conversion tracking and remarketing scripts (`*.googleadservices.com`, `*.doubleclick.net`) added to the script host allowlist so they are no longer blocked by CSP on funnel pages.
 
 = 4.0.4 =
 **Added**

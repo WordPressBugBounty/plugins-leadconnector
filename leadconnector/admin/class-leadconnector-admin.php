@@ -5107,6 +5107,8 @@ class LeadConnector_Admin {
 			'reputationhub.site',
 			// LC's media-storage CDN (`assets.cdn.filesafe.space`).
 			'*.filesafe.space',
+			// Cloudflare Turnstile captcha (replaces Google reCAPTCHA).
+			'challenges.cloudflare.com',
 			// Google-hosted CDNs LC funnels commonly load static assets
 			// and fonts from.
 			'*.googleapis.com',
@@ -5130,6 +5132,9 @@ class LeadConnector_Admin {
 			'*.google-analytics.com',
 			'connect.facebook.net',
 			'*.facebook.net',
+			// Google Ads conversion tracking / remarketing.
+			'*.googleadservices.com',
+			'*.doubleclick.net',
 		);
 
 		/**
@@ -5318,6 +5323,9 @@ class LeadConnector_Admin {
 			'https://www.google.com',
 			'https://*.leadconnectorhq.com',
 			'https://*.msgsndr.com',
+			'https://challenges.cloudflare.com',
+			'https://*.reputationhub.site',
+			'https://reputationhub.site',
 		);
 
 		// `form-action` keeps funnel form POSTs scoped to LC. Funnels
