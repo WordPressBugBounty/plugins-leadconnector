@@ -724,6 +724,8 @@ class LeadConnector_Admin {
 			'wp_save_options',
 			'wp_insert_post',
 			'wp_delete_post',
+			'clear_cached_custom_values',
+			'wp_purge_all_domains_cache',
 		);
 		if ( 'GET' === $request->get_method() && in_array( $endpoint, $leadconnector_mutating_proxy_endpoints, true ) ) {
 			$leadconnector_rest_nonce = $request->get_header( 'X-WP-Nonce' );
@@ -862,9 +864,9 @@ class LeadConnector_Admin {
 			}
 
 			return array(
-				'previous_options' => $previous_options,
-				'options_saved'    => $option_saved,
-				'response'         => $token_response,
+				'options_saved' => $option_saved,
+				'success'       => ! property_exists( $token_response, 'error' ),
+				'location_id'   => leadconnector_api_prop( $token_response, 'locationId' ),
 			);
 		}
 
@@ -1061,6 +1063,15 @@ class LeadConnector_Admin {
 					}
 				}
 
+				// Normalize before every comparison below. `template_id`
+				// arrives from a JSON graph, so it may legitimately be the
+				// string "-1" rather than the integer -1. Both guards in this
+				// branch are strict comparisons against an int, so an
+				// un-normalized string value would simultaneously skip the
+				// duplicate-slug check and take the update path with a
+				// non-integer post ID.
+				$template_id = is_numeric( $template_id ) ? (int) $template_id : -1;
+
 				$existing_funnel_post_id = leadconnector_get_funnel_post_id_by_slug( $leadconnector_slug );
 				if ( $existing_funnel_post_id > 0 && -1 === $template_id ) {
 					return ( array(
@@ -1080,6 +1091,29 @@ class LeadConnector_Admin {
 				$post_data['post_type']    = lead_connector_constants\LEADCONNECTOR_CUSTOM_POST_TYPE;
 				$post_data['post_status']  = 'publish';
 				if ( -1 !== $template_id ) {
+					// Object-level authorization. Without this, any caller past
+					// the route's permission callback could pass an arbitrary
+					// post ID and wp_insert_post() would *update* that post:
+					// blanking post_content, retyping it to the funnel CPT and
+					// forcing it to publish. Mirror the checks the sibling
+					// `wp_delete_post` branch already performs on its target.
+					$leadconnector_target_post = get_post( $template_id );
+					if ( ! $leadconnector_target_post instanceof WP_Post
+						|| lead_connector_constants\LEADCONNECTOR_CUSTOM_POST_TYPE !== $leadconnector_target_post->post_type
+					) {
+						return array(
+							'error'   => true,
+							'message' => 'Invalid template_id: not a LeadConnector funnel post.',
+						);
+					}
+
+					if ( ! current_user_can( 'edit_post', $template_id ) ) {
+						return array(
+							'error'   => true,
+							'message' => 'You are not allowed to edit this funnel post.',
+						);
+					}
+
 					$post_data['ID'] = $template_id;
 				}
 				$post_id = wp_insert_post( $post_data );
@@ -1270,6 +1304,15 @@ class LeadConnector_Admin {
 				return array(
 					'error'   => true,
 					'message' => __( 'Invalid post ID.', 'leadconnector' ),
+					'field'   => 'post_id',
+				);
+			}
+
+			$target_post = get_post( $post_id );
+			if ( ! $target_post || lead_connector_constants\LEADCONNECTOR_CUSTOM_POST_TYPE !== $target_post->post_type ) {
+				return array(
+					'error'   => true,
+					'message' => __( 'Post not found or not a LeadConnector funnel.', 'leadconnector' ),
 					'field'   => 'post_id',
 				);
 			}
@@ -3918,7 +3961,7 @@ class LeadConnector_Admin {
 				'leadconnector_sync_ai_page_wp_deleted.failed',
 				array(
 					'wp_page_id'  => $wp_page_id,
-					'http_code'  => isset( $response['http_code'] ) ? (int) $response['http_code'] : null,
+					'http_code'   => isset( $response['http_code'] ) ? (int) $response['http_code'] : null,
 					'location_id' => $location_id,
 					'wp_id'       => $wp_id,
 				)

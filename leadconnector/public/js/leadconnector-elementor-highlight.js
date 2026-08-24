@@ -613,7 +613,12 @@
           .join("")
       );
     }
-    return value;
+    // SECURITY: fall through to "" rather than returning the raw input. This
+    // function is used as a validator by applyPreviewColors(), whose result is
+    // written into <style>.textContent. Returning the unrecognised input
+    // unchanged made it an identity function for any non-color string, letting
+    // arbitrary CSS be injected into the page's stylesheets.
+    return "";
   }
 
   var COLOR_KEYS = [
@@ -638,6 +643,10 @@
       var key = COLOR_KEYS[k];
       var orig = normalizeHex(currentColors[key]);
       var target = normalizeHex(newColors[key]);
+      // Defence in depth behind normalizeHex(): `target` is written into
+      // <style>.textContent, so accept only a literal hex colour. Anything
+      // else is dropped rather than injected into the stylesheet.
+      if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(target || "")) continue;
       if (orig && target && orig !== target) {
         replacements.push({ orig: orig, target: target, key: key });
       }

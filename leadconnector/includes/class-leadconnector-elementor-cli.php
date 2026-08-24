@@ -92,9 +92,18 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 */
 			update_post_meta( $page_id, '_wp_page_template', 'elementor_theme' );
 
-			update_post_meta( $page_id, '_elementor_data', maybe_unserialize( $template_data ) );
+			// SECURITY: do NOT call maybe_unserialize() here. get_post_meta()
+			// has already run the stored value through maybe_unserialize()
+			// internally, so this would be a *second* unserialize pass over a
+			// plain string. Because maybe_serialize() re-serializes strings
+			// that merely look serialized, a meta value written as the literal
+			// `O:8:"Evil":0:{}` is returned by get_post_meta() as that string
+			// and a second maybe_unserialize() would revive it into a live
+			// object — a PHP object-injection sink reachable by anyone who can
+			// edit an elementor_library post. Pass the values through as-is.
+			update_post_meta( $page_id, '_elementor_data', $template_data );
 			if ( ! empty( $page_settings ) ) {
-				update_post_meta( $page_id, '_elementor_page_settings', maybe_unserialize( $page_settings ) );
+				update_post_meta( $page_id, '_elementor_page_settings', $page_settings );
 			}
 
 			// Optional: clear Elementor cache.
@@ -175,9 +184,18 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 */
 			update_post_meta( $page_id, '_wp_page_template', 'elementor_theme' );
 
-			update_post_meta( $page_id, '_elementor_data', maybe_unserialize( $template_data ) );
+			// SECURITY: do NOT call maybe_unserialize() here. get_post_meta()
+			// has already run the stored value through maybe_unserialize()
+			// internally, so this would be a *second* unserialize pass over a
+			// plain string. Because maybe_serialize() re-serializes strings
+			// that merely look serialized, a meta value written as the literal
+			// `O:8:"Evil":0:{}` is returned by get_post_meta() as that string
+			// and a second maybe_unserialize() would revive it into a live
+			// object — a PHP object-injection sink reachable by anyone who can
+			// edit an elementor_library post. Pass the values through as-is.
+			update_post_meta( $page_id, '_elementor_data', $template_data );
 			if ( ! empty( $page_settings ) ) {
-				update_post_meta( $page_id, '_elementor_page_settings', maybe_unserialize( $page_settings ) );
+				update_post_meta( $page_id, '_elementor_page_settings', $page_settings );
 			}
 
 			// Optional: clear Elementor cache.

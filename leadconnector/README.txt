@@ -3,9 +3,9 @@ Contributors: varunvairavanlc, pranoylc, alphaenigma, iamnfinitylc, hemantlc, ra
 Plugin URI: https://www.leadconnectorhq.com/
 Tags: chat-widget, crm, funnels, forms, marketing-automation
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.5
+Stable tag: 4.0.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -321,6 +321,11 @@ When connected features are used, relevant account, location, site, funnel, widg
 
 == Changelog ==
 
+= 4.0.6 =
+**Security**
+
+* Security patch. Recommended for all sites. Safe to upgrade.
+
 = 4.0.5 =
 **Fixed**
 
@@ -591,6 +596,9 @@ When connected features are used, relevant account, location, site, funnel, widg
 * Fix: Improved cron job scheduling.
 
 == Upgrade Notice ==
+
+= 4.0.6 =
+Security patch. Recommended for all sites. Safe to upgrade.
 
 = 4.0.0 =
 Major admin experience update: adds in-header **Send feedback** support links (auth wall + connected admin), polishes connected-screen layout/background handling, and fixes custom-value title substitution so multilingual plugins are not broken by whole-string escaping. Safe to upgrade.

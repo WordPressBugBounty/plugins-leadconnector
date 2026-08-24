@@ -48,6 +48,8 @@ function leadconnector_mint_ai_page_preview_token( int $page_id ): string {
 	$payload = $page_id . ':' . $expiry;
 	$sig     = substr( hash_hmac( 'sha256', $payload, leadconnector_get_ai_page_preview_secret() ), 0, 32 );
 
+	// Encoding a signed preview token, not obfuscating source.
+	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	return base64_encode( $payload . ':' . $sig );
 }
 
@@ -59,6 +61,8 @@ function leadconnector_mint_ai_page_preview_token( int $page_id ): string {
  * @return bool
  */
 function leadconnector_verify_ai_page_preview_token( string $token, int $page_id ): bool {
+	// Decoding a signed preview token, not obfuscating source.
+	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 	$decoded = base64_decode( $token, true );
 	if ( ! is_string( $decoded ) || '' === $decoded ) {
 		return false;
@@ -142,10 +146,25 @@ function leadconnector_is_ai_page_preview_authorized( int $page_id ): bool {
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	if ( ! empty( $_GET['preview_nonce'] ) ) {
+		// The preview iframe is anonymous, so the nonce this branch verifies
+		// was minted as user 0 and must be checked in that same context.
+		// Previously wp_set_current_user( 0 ) ran here unconditionally on the
+		// mere *presence* of the parameter and was never restored, so any
+		// unauthenticated attacker could hand a logged-in user a link with a
+		// junk preview_nonce and de-authenticate that user for the remainder
+		// of the request. Capture the current user first and always restore
+		// it, whatever the verification outcome.
+		$leadconnector_previous_user_id = get_current_user_id();
+
 		wp_set_current_user( 0 );
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$preview_nonce = sanitize_text_field( wp_unslash( $_GET['preview_nonce'] ) );
-		if ( wp_verify_nonce( $preview_nonce, 'post_preview_' . $page_id ) ) {
+		$is_valid      = (bool) wp_verify_nonce( $preview_nonce, 'post_preview_' . $page_id );
+
+		wp_set_current_user( $leadconnector_previous_user_id );
+
+		if ( $is_valid ) {
 			return true;
 		}
 	}
@@ -176,6 +195,17 @@ function leadconnector_render_ai_page_preview(): void {
 
 	$post = get_post( $page_id );
 	if ( ! $post || 'page' !== $post->post_type ) {
+		return;
+	}
+
+	// The post is injected straight into $wp_query below, which bypasses the
+	// post_status filtering WP_Query would normally apply and every
+	// capability gate core applies in _show_post_preview(). Without an
+	// explicit allowlist a preview URL would render trashed and auto-draft
+	// pages as well as the drafts the feature is for. Restrict to the
+	// statuses a preview is legitimately for.
+	$leadconnector_previewable_statuses = array( 'draft', 'pending', 'future', 'private', 'publish' );
+	if ( ! in_array( $post->post_status, $leadconnector_previewable_statuses, true ) ) {
 		return;
 	}
 
