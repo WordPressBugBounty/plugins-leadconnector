@@ -5,7 +5,7 @@ Tags: chat-widget, crm, funnels, forms, marketing-automation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.6
+Stable tag: 4.0.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -261,9 +261,9 @@ The plugin ships with a public OAuth client ID constant (`LEAD_CONNECTOR_OAUTH_C
 
 = Source Code =
 
-The WordPress.org distribution includes compiled JavaScript for the LeadConnector admin UI (`admin/app.js`, `admin/chunk-vendors.js`). Human-readable source, build instructions, and version history live in the public repository:
+The WordPress.org distribution includes compiled assets for the LeadConnector admin UI (`admin/app.js`, `admin/app.css`). Human-readable source, build instructions, and version history live in the public repository:
 
-https://github.com/LeadConnectorHQ/leadconnector-fe
+https://github.com/leadconnector-org/leadconnector-fe
 
 = Debug Logging =
 
@@ -320,6 +320,11 @@ When connected features are used, relevant account, location, site, funnel, widg
 5. View and manage published LeadConnector pages.
 
 == Changelog ==
+
+= 4.0.7 =
+**Changed**
+
+* Documentation: LeadConnector admin UI source repository is now https://github.com/leadconnector-org/leadconnector-fe (previously https://github.com/LeadConnectorHQ/leadconnector-fe).
 
 = 4.0.6 =
 **Security**
@@ -596,6 +601,9 @@ When connected features are used, relevant account, location, site, funnel, widg
 * Fix: Improved cron job scheduling.
 
 == Upgrade Notice ==
+
+= 4.0.7 =
+Documentation update for the public admin UI source repository. Safe to upgrade.
 
 = 4.0.6 =
 Security patch. Recommended for all sites. Safe to upgrade.
