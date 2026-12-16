@@ -321,6 +321,15 @@ When connected features are used, relevant account, location, site, funnel, widg
 
 == Changelog ==
 
+= 4.0.8 =
+**Security**
+
+* Custom values are no longer substituted inside visitor-submitted comments, in block themes as well as classic themes. Recommended for all sites.
+
+**Changed**
+
+* Login security: added a reconnection notice with one-click reconnect, so you can move your site onto the latest secure LeadConnector connection without losing your other settings.
+
 = 4.0.7 =
 **Changed**
 
