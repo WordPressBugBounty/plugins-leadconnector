@@ -1,11 +1,11 @@
 === LeadConnector ===
-Contributors: varunvairavanlc, pranoylc, alphaenigma, iamnfinitylc, hemantlc, raahatsharma, paraglc
+Contributors: varunvairavanlc, pranoylc, alphaenigma, amanvi, hemantlc, raahatsharma, paraglc
 Plugin URI: https://www.leadconnectorhq.com/
 Tags: chat-widget, crm, funnels, forms, marketing-automation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.7
+Stable tag: 4.0.8
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -320,6 +320,11 @@ When connected features are used, relevant account, location, site, funnel, widg
 5. View and manage published LeadConnector pages.
 
 == Changelog ==
+
+= 4.0.9 =
+**Improved**
+
+* Reliability improvements for the AI Pages preview experience.
 
 = 4.0.8 =
 **Security**

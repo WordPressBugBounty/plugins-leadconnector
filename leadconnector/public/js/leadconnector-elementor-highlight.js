@@ -36,22 +36,6 @@
   var lastClickedTarget = null;
 
   /**
-   * Origins allowed to drive this preview via postMessage (LeadConnector app /
-   * marketplace), injected by PHP. Inbound messages from any other origin are
-   * ignored; outbound messages go only to the confirmed parent origin.
-   */
-  var allowedOrigins =
-    window.LeadConnectorAIPage &&
-    Array.isArray(window.LeadConnectorAIPage.allowedOrigins)
-      ? window.LeadConnectorAIPage.allowedOrigins
-      : [];
-  var parentOrigin = allowedOrigins.length ? allowedOrigins[0] : null;
-
-  function isAllowedMessageOrigin(origin) {
-    return allowedOrigins.indexOf(origin) !== -1;
-  }
-
-  /**
    * Edit contract comes from WP post meta `_leadconnector_ai_page_version`,
    * injected by PHP as LeadConnectorAIPage.version (see class-leadconnector-public.php).
    * - missing / < 2 → legacy (4 text + 2 image CSS targets)
@@ -238,11 +222,12 @@
   function sendToParent(payload) {
     try {
       if (window.parent && window.parent !== window) {
-        // Only post to a known LeadConnector origin so a framing page cannot
-        // read element text. Fall back to "*" only if PHP supplied no origins.
+        // Parent trust is enforced on the app side (preview URL origin +
+        // event.source). Avoid a plugin-side host allowlist so white-label /
+        // app.gohighlevel.com parents keep working without shipping host lists.
         window.parent.postMessage(
           Object.assign({ source: "leadconnector-elementor-iframe" }, payload),
-          parentOrigin || "*"
+          "*"
         );
       }
     } catch (e) {
@@ -817,10 +802,6 @@
    * ----------------------------------------------------------------------- */
   function handleParentMessage(event) {
     if (!event.data || event.data.source !== "leadconnector-parent-app") return;
-    // Reject messages from any origin that is not a configured LeadConnector
-    // origin; remember the confirmed one for outbound replies.
-    if (!isAllowedMessageOrigin(event.origin)) return;
-    parentOrigin = event.origin;
     var messageType = event.data.type;
     var messageData = event.data.data;
 

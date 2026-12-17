@@ -833,26 +833,11 @@ class LeadConnector_Public {
 				}
 			}
 
-			// Origins the preview iframe accepts postMessage from / sends to:
-			// the LeadConnector app and marketplace that frame it.
-			$allowed_origins = array();
-			foreach ( array(
-				defined( 'LEADCONNECTOR_APP_BASE_URL' ) ? LEADCONNECTOR_APP_BASE_URL : '',
-				defined( 'LEADCONNECTOR_ROOT_DOMAIN' ) ? LEADCONNECTOR_ROOT_DOMAIN : '',
-			) as $origin_url ) {
-				$scheme = wp_parse_url( $origin_url, PHP_URL_SCHEME );
-				$host   = wp_parse_url( $origin_url, PHP_URL_HOST );
-				if ( $scheme && $host ) {
-					$allowed_origins[] = $scheme . '://' . $host;
-				}
-			}
-
 			wp_localize_script(
 				'leadconnector-elementor-highlight',
 				'LeadConnectorAIPage',
 				array(
-					'version'        => $ai_page_version,
-					'allowedOrigins' => array_values( array_unique( $allowed_origins ) ),
+					'version' => $ai_page_version,
 				)
 			);
 		}
