@@ -1005,6 +1005,16 @@ class LeadConnector_Admin {
 				);
 			}
 
+			// Defence in depth: reject malformed code/state before using them.
+			if ( ! preg_match( '/^[A-Za-z0-9_-]{1,128}$/', (string) $body->code )
+				|| ( isset( $body->state ) && ! preg_match( '/^[A-Za-z0-9]{0,64}$/', (string) $body->state ) ) ) {
+				return array(
+					'error'   => true,
+					'message' => __( 'Invalid OAuth parameters.', 'leadconnector' ),
+					'field'   => 'code',
+				);
+			}
+
 			// CSRF: the code may only be redeemed with the per-user state token
 			// this admin was issued (see leadconnector_get_oauth_state()). This
 			// stops an attacker-crafted ?code= link from silently connecting the
